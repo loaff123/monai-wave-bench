@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wave tank · Monai Valley</title>
+<meta name="description" content="Replay a 1:400 laboratory wave, inspect three gauge traces and compare the first crest with the original Monai Valley measurements.">
+<link rel="icon" href="./wave.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><nav class="wrap">
+  <img width="37" height="37" src="./wave.svg" alt="">
+  <strong data-en="Wave tank" data-zh="波浪水槽">Wave tank</strong>
+  <span class="divider"></span>
+  <span class="place" data-en="Monai Valley" data-zh="莫奈谷">Monai Valley</span><span class="ratio">1:400</span>
+  <a id="source" href="https://github.com/loaff123/monai-wave-bench" target="_blank" rel="noopener" aria-label="GitHub">
+    <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.38-3.91-1.38-.53-1.35-1.29-1.7-1.29-1.7-1.06-.73.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.11-.75.41-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.11-.12-.3-.51-1.48.11-3.07 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.59.23 2.77.11 3.07.74.81 1.19 1.84 1.19 3.11 0 4.47-2.72 5.44-5.31 5.73.42.37.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+    <span data-en="Source" data-zh="源码">Source</span>
+  </a>
+  <button id="lang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></svg><span data-en="中文" data-zh="English">中文</span></button>
+</nav></header>
+<main class="wrap">
+  <div class="intro">
+    <h1 data-en="When will the wave reach each sensor?" data-zh="波峰何时到达各个测点？">When will the wave reach each sensor?</h1>
+    <button id="compare" disabled><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Change the seabed</span></button>
+  </div>
+  <div id="loading" role="status">Loading tank fields…</div>
+  <div id="workbench" hidden>
+    <section class="panel tank">
+      <div class="toolbar">
+        <div class="tabs">
+          <button id="angled"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5"/></svg><span data-en="Angled" data-zh="斜视"></span></button>
+          <button id="overhead"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 12h18M12 3v18"/></svg><span data-en="Overhead" data-zh="俯视"></span></button>
+          <button id="section"><svg viewBox="0 0 24 24"><path d="M3 4v16h18M3 10q4-4 9 0t9 0M3 18l8-3 4 1 6-4"/></svg><span data-en="Section" data-zh="剖面"></span></button>
+        </div>
+        <button id="flow"><span class="switch"></span><span data-en="Velocity" data-zh="流速"></span></button>
+      </div>
+      <div id="stage">
+        <div class="scene"><div id="original" hidden></div><canvas id="first" role="img"></canvas></div>
+        <div class="scene" id="altered" hidden><div id="scenario"></div><canvas id="second" role="img"></canvas></div>
+      </div>
+      <div class="caption">
+        <div id="legend"><span data-en="Level" data-zh="水位"></span><span>−35</span><i></i><span>+85 mm</span></div>
+        <span id="magnify"></span>
+      </div>
+      <div class="controls">
+        <button id="play" class="play"></button>
+        <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+        <span class="time"><b id="now"></b> <span>/ 22.50 s</span></span>
+        <input id="clock" type="range" min="0" max="22.5" step=".05">
+        <button id="jump"><svg viewBox="0 0 24 24"><path d="M2 16h4l5-12 5 16 3-9h3"/></svg><span data-en="First crest" data-zh="首个波峰"></span></button>
+      </div>
+    </section>
+    <aside class="panel gauges">
+      <div class="heading"><h2 data-en="Wave gauges" data-zh="波高计"></h2><span id="feed"><i></i><span data-en="Cached model" data-zh="模拟回放"></span></span></div>
+      <div id="gauges"></div>
+      <div class="tracehead">
+        <h3 id="active"></h3>
+        <div class="tracekeys"><span class="model" data-en="Model" data-zh="模拟"></span><span class="other" id="otherKey" hidden></span></div>
+      </div>
+      <canvas id="chart" role="img"></canvas>
+      <div id="readout">
+        <div class="result"><span data-en="First crest" data-zh="预测首峰"></span><b id="peak"></b><strong id="level"></strong></div>
+        <div id="observed" class="result" hidden><span data-en="Lab crest" data-zh="实测首峰"></span><b></b><strong></strong></div>
+        <div id="altResult" class="result" hidden><span data-en="Raised bed" data-zh="抬高浅滩"></span><b></b><strong></strong></div>
+        <div id="error" aria-live="polite"></div>
+        <button id="reveal"><svg viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span></span></button>
+      </div>
+    </aside>
+  </div>
+  <div class="foot">
+    <span id="inspection"></span>
+    <a download href="./aligned.csv"><svg viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M3 16v5h18v-5"/></svg><span data-en="Gauge CSV" data-zh="测点 CSV"></span></a>
+  </div>
+  <details id="details">
+    <summary><svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L3 20q-1 1 1 1h16q2 0 1-1L14 9V3M7 14h10"/></svg><span data-en="Experiment, results & controls" data-zh="实验、结果与操作说明"></span></summary>
+    <div id="notes"></div>
+    <div class="downloads">
+      <a href="./scores.csv" download data-en="Grid study CSV" data-zh="网格对照 CSV"></a>
+      <a href="./runs.csv" download data-en="Volume & speed CSV" data-zh="体积与性能 CSV"></a>
+      <a href="./parity.csv" download data-en="Parallel checks CSV" data-zh="并行检验 CSV"></a>
+      <a href="./checks.csv" download data-en="Solver tests CSV" data-zh="求解器测试 CSV"></a>
+      <a href="./ANUGA-LICENSE.txt" data-en="ANUGA notice" data-zh="ANUGA 声明"></a>
+      <a href="./Apache-2.0.txt">Apache 2.0</a>
+    </div>
+  </details>
+</main>
+<script type="module" src="./app.js"></script>
+</body></html>

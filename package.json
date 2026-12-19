@@ -1,0 +1,1 @@
+{"name":"monai-wave-bench","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node tests/check.mjs","serve":"node serve.mjs","browser":"node tests/browser.mjs"},"devDependencies":{"playwright-core":"1.56.1"}}
