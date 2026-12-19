@@ -1,0 +1,10 @@
+.planning/
+.venv/
+__pycache__/
+node_modules/
+work/
+dist/
+*.exe
+*.o
+*.obj
+*.tmp
